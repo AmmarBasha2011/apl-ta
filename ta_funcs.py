@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة ta لـ APL.
+
+مؤشرات تقنية.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية ta، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+TA_FUNCS = {
+    "تا_تريند_ADX_ينديكاتور": "ta.trend.ADXIndicator",
+    "تا_تريند_ADX_ينديكاتور_ادكس": "ta.trend.ADXIndicator.adx",
+    "تا_تريند_ADX_ينديكاتور_ادكس_بوس": "ta.trend.ADXIndicator.adx_pos",
+    "تا_تريند_ADX_ينديكاتور_ادكس_نيج": "ta.trend.ADXIndicator.adx_neg",
+    "تا_تريند_CCI_ينديكاتور": "ta.trend.CCIIndicator",
+    "تا_تريند_CCI_ينديكاتور_كسي": "ta.trend.CCIIndicator.cci",
+    "تا_تريند_DPO_ينديكاتور": "ta.trend.DPOIndicator",
+    "تا_تريند_DPO_ينديكاتور_دبو": "ta.trend.DPOIndicator.dpo",
+    "تا_تريند_EMA_ينديكاتور": "ta.trend.EMAIndicator",
+    "تا_تريند_EMA_ينديكاتور_يما_ينديكاتور": "ta.trend.EMAIndicator.ema_indicator",
+    "تا_تريند_KST_ينديكاتور": "ta.trend.KSTIndicator",
+    "تا_تريند_KST_ينديكاتور_كست": "ta.trend.KSTIndicator.kst",
+    "تا_تريند_KST_ينديكاتور_كست_ديف": "ta.trend.KSTIndicator.kst_diff",
+    "تا_تريند_KST_ينديكاتور_كست_سيج": "ta.trend.KSTIndicator.kst_sig",
+    "تا_تريند_MACD": "ta.trend.MACD",
+    "تا_تريند_MACD_ماكد": "ta.trend.MACD.macd",
+    "تا_تريند_MACD_ماكد_ديف": "ta.trend.MACD.macd_diff",
+    "تا_تريند_MACD_ماكد_سيجنال": "ta.trend.MACD.macd_signal",
+    "تا_تريند_PSAR_ينديكاتور": "ta.trend.PSARIndicator",
+    "تا_تريند_PSAR_ينديكاتور_بسار": "ta.trend.PSARIndicator.psar",
+    "تا_تريند_PSAR_ينديكاتور_بسار_دون": "ta.trend.PSARIndicator.psar_down",
+    "تا_تريند_PSAR_ينديكاتور_بسار_دون_ينديكاتور": "ta.trend.PSARIndicator.psar_down_indicator",
+    "تا_تريند_PSAR_ينديكاتور_بسار_وب": "ta.trend.PSARIndicator.psar_up",
+    "تا_تريند_PSAR_ينديكاتور_بسار_وب_ينديكاتور": "ta.trend.PSARIndicator.psar_up_indicator",
+    "تا_تريند_SMA_ينديكاتور": "ta.trend.SMAIndicator",
+    "تا_تريند_SMA_ينديكاتور_سما_ينديكاتور": "ta.trend.SMAIndicator.sma_indicator",
+    "تا_تريند_STC_ينديكاتور": "ta.trend.STCIndicator",
+    "تا_تريند_STC_ينديكاتور_ستك": "ta.trend.STCIndicator.stc",
+    "تا_تريند_TRIX_ينديكاتور": "ta.trend.TRIXIndicator",
+    "تا_تريند_TRIX_ينديكاتور_تريكس": "ta.trend.TRIXIndicator.trix",
+    "تا_تريند_WMA_ينديكاتور": "ta.trend.WMAIndicator",
+    "تا_تريند_WMA_ينديكاتور_وما": "ta.trend.WMAIndicator.wma",
+    "تا_تريند_ادكس": "ta.trend.adx",
+    "تا_تريند_ادكس_بوس": "ta.trend.adx_pos",
+    "تا_تريند_ادكس_نيج": "ta.trend.adx_neg",
+    "تا_تريند_ارون_دون": "ta.trend.aroon_down",
+    "تا_تريند_ارون_وب": "ta.trend.aroon_up",
+    "تا_تريند_ارون_ينديكاتور": "ta.trend.AroonIndicator",
+    "تا_تريند_ارون_ينديكاتور_ارون_دون": "ta.trend.AroonIndicator.aroon_down",
+    "تا_تريند_ارون_ينديكاتور_ارون_وب": "ta.trend.AroonIndicator.aroon_up",
+    "تا_تريند_ارون_ينديكاتور_ارون_ينديكاتور": "ta.trend.AroonIndicator.aroon_indicator",
+    "تا_تريند_بسار_دون": "ta.trend.psar_down",
+    "تا_تريند_بسار_دون_ينديكاتور": "ta.trend.psar_down_indicator",
+    "تا_تريند_بسار_وب": "ta.trend.psar_up",
+    "تا_تريند_بسار_وب_ينديكاتور": "ta.trend.psar_up_indicator",
+    "تا_تريند_تريكس": "ta.trend.trix",
+    "تا_تريند_دبو": "ta.trend.dpo",
+    "تا_تريند_ستك": "ta.trend.stc",
+    "تا_تريند_سما_ينديكاتور": "ta.trend.sma_indicator",
+    "تا_تريند_فورتيكس_ينديكاتور": "ta.trend.VortexIndicator",
+    "تا_تريند_فورتيكس_ينديكاتور_بوس": "ta.trend.vortex_indicator_pos",
+    "تا_تريند_فورتيكس_ينديكاتور_فورتيكس_ينديكاتور_بوس": "ta.trend.VortexIndicator.vortex_indicator_pos",
+    "تا_تريند_فورتيكس_ينديكاتور_فورتيكس_ينديكاتور_ديف": "ta.trend.VortexIndicator.vortex_indicator_diff",
+    "تا_تريند_فورتيكس_ينديكاتور_فورتيكس_ينديكاتور_نيج": "ta.trend.VortexIndicator.vortex_indicator_neg",
+    "تا_تريند_فورتيكس_ينديكاتور_نيج": "ta.trend.vortex_indicator_neg",
+    "تا_تريند_كست": "ta.trend.kst",
+    "تا_تريند_كست_سيج": "ta.trend.kst_sig",
+    "تا_تريند_كسي": "ta.trend.cci",
+    "تا_تريند_ماس_فهرس": "ta.trend.MassIndex",
+    "تا_تريند_ماس_فهرس_2": "ta.trend.mass_index",
+    "تا_تريند_ماس_فهرس_ماس_فهرس": "ta.trend.MassIndex.mass_index",
+    "تا_تريند_ماكد": "ta.trend.macd",
+    "تا_تريند_ماكد_ديف": "ta.trend.macd_diff",
+    "تا_تريند_ماكد_سيجنال": "ta.trend.macd_signal",
+    "تا_تريند_وما_ينديكاتور": "ta.trend.wma_indicator",
+    "تا_تريند_يتشيموكو_أساس_سطر": "ta.trend.ichimoku_base_line",
+    "تا_تريند_يتشيموكو_ا": "ta.trend.ichimoku_a",
+    "تا_تريند_يتشيموكو_ب": "ta.trend.ichimoku_b",
+    "تا_تريند_يتشيموكو_كونفيرسيون_سطر": "ta.trend.ichimoku_conversion_line",
+    "تا_تريند_يتشيموكو_ينديكاتور": "ta.trend.IchimokuIndicator",
+    "تا_تريند_يتشيموكو_ينديكاتور_يتشيموكو_أساس_سطر": "ta.trend.IchimokuIndicator.ichimoku_base_line",
+    "تا_تريند_يتشيموكو_ينديكاتور_يتشيموكو_ا": "ta.trend.IchimokuIndicator.ichimoku_a",
+    "تا_تريند_يتشيموكو_ينديكاتور_يتشيموكو_ب": "ta.trend.IchimokuIndicator.ichimoku_b",
+    "تا_تريند_يتشيموكو_ينديكاتور_يتشيموكو_كونفيرسيون_سطر": "ta.trend.IchimokuIndicator.ichimoku_conversion_line",
+    "تا_تريند_يما_ينديكاتور": "ta.trend.ema_indicator",
+    "تا_غلاف_أضف_تريند_تا": "ta.wrapper.add_trend_ta",
+    "تا_غلاف_أضف_فولاتيليتي_تا": "ta.wrapper.add_volatility_ta",
+    "تا_غلاف_أضف_فولوم_تا": "ta.wrapper.add_volume_ta",
+    "تا_غلاف_أضف_كل_تا_فيتوريس": "ta.wrapper.add_all_ta_features",
+    "تا_غلاف_أضف_مومينتوم_تا": "ta.wrapper.add_momentum_ta",
+    "تا_غلاف_أضف_وثيرس_تا": "ta.wrapper.add_others_ta",
+    "تا_فولاتيليتي_بولينجير_باند": "ta.volatility.bollinger_pband",
+    "تا_فولاتيليتي_بولينجير_باندس": "ta.volatility.BollingerBands",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_باند": "ta.volatility.BollingerBands.bollinger_pband",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_لباند": "ta.volatility.BollingerBands.bollinger_lband",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_لباند_ينديكاتور": "ta.volatility.BollingerBands.bollinger_lband_indicator",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_مافج": "ta.volatility.BollingerBands.bollinger_mavg",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_هباند": "ta.volatility.BollingerBands.bollinger_hband",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_هباند_ينديكاتور": "ta.volatility.BollingerBands.bollinger_hband_indicator",
+    "تا_فولاتيليتي_بولينجير_باندس_بولينجير_وباند": "ta.volatility.BollingerBands.bollinger_wband",
+    "تا_فولاتيليتي_بولينجير_لباند": "ta.volatility.bollinger_lband",
+    "تا_فولاتيليتي_بولينجير_لباند_ينديكاتور": "ta.volatility.bollinger_lband_indicator",
+    "تا_فولاتيليتي_بولينجير_مافج": "ta.volatility.bollinger_mavg",
+    "تا_فولاتيليتي_بولينجير_هباند": "ta.volatility.bollinger_hband",
+    "تا_فولاتيليتي_بولينجير_هباند_ينديكاتور": "ta.volatility.bollinger_hband_indicator",
+    "تا_فولاتيليتي_بولينجير_وباند": "ta.volatility.bollinger_wband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل": "ta.volatility.DonchianChannel",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_باند": "ta.volatility.donchian_channel_pband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_دونتشيان_تشانيل_باند": "ta.volatility.DonchianChannel.donchian_channel_pband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_دونتشيان_تشانيل_لباند": "ta.volatility.DonchianChannel.donchian_channel_lband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_دونتشيان_تشانيل_مباند": "ta.volatility.DonchianChannel.donchian_channel_mband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_دونتشيان_تشانيل_هباند": "ta.volatility.DonchianChannel.donchian_channel_hband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_دونتشيان_تشانيل_وباند": "ta.volatility.DonchianChannel.donchian_channel_wband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_لباند": "ta.volatility.donchian_channel_lband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_مباند": "ta.volatility.donchian_channel_mband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_هباند": "ta.volatility.donchian_channel_hband",
+    "تا_فولاتيليتي_دونتشيان_تشانيل_وباند": "ta.volatility.donchian_channel_wband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل": "ta.volatility.KeltnerChannel",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_باند": "ta.volatility.keltner_channel_pband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_باند": "ta.volatility.KeltnerChannel.keltner_channel_pband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_لباند": "ta.volatility.KeltnerChannel.keltner_channel_lband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_لباند_ينديكاتور": "ta.volatility.KeltnerChannel.keltner_channel_lband_indicator",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_مباند": "ta.volatility.KeltnerChannel.keltner_channel_mband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_هباند": "ta.volatility.KeltnerChannel.keltner_channel_hband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_هباند_ينديكاتور": "ta.volatility.KeltnerChannel.keltner_channel_hband_indicator",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_كيلتنير_تشانيل_وباند": "ta.volatility.KeltnerChannel.keltner_channel_wband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_لباند": "ta.volatility.keltner_channel_lband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_لباند_ينديكاتور": "ta.volatility.keltner_channel_lband_indicator",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_مباند": "ta.volatility.keltner_channel_mband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_هباند": "ta.volatility.keltner_channel_hband",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_هباند_ينديكاتور": "ta.volatility.keltner_channel_hband_indicator",
+    "تا_فولاتيليتي_كيلتنير_تشانيل_وباند": "ta.volatility.keltner_channel_wband",
+    "تا_فولاتيليتي_متوسط_صحيح_مدى": "ta.volatility.AverageTrueRange",
+    "تا_فولاتيليتي_متوسط_صحيح_مدى_2": "ta.volatility.average_true_range",
+    "تا_فولاتيليتي_متوسط_صحيح_مدى_متوسط_صحيح_مدى": "ta.volatility.AverageTrueRange.average_true_range",
+    "تا_فولاتيليتي_ولسير_فهرس": "ta.volatility.UlcerIndex",
+    "تا_فولاتيليتي_ولسير_فهرس_2": "ta.volatility.ulcer_index",
+    "تا_فولاتيليتي_ولسير_فهرس_ولسير_فهرس": "ta.volatility.UlcerIndex.ulcer_index",
+    "تا_فولوم_MFI_ينديكاتور": "ta.volume.MFIIndicator",
+    "تا_فولوم_MFI_ينديكاتور_موني_فلو_فهرس": "ta.volume.MFIIndicator.money_flow_index",
+    "تا_فولوم_اك_ديست_فهرس": "ta.volume.acc_dist_index",
+    "تا_فولوم_اك_ديست_فهرس_ينديكاتور": "ta.volume.AccDistIndexIndicator",
+    "تا_فولوم_اك_ديست_فهرس_ينديكاتور_اك_ديست_فهرس": "ta.volume.AccDistIndexIndicator.acc_dist_index",
+    "تا_فولوم_تشيكين_موني_فلو": "ta.volume.chaikin_money_flow",
+    "تا_فولوم_تشيكين_موني_فلو_ينديكاتور": "ta.volume.ChaikinMoneyFlowIndicator",
+    "تا_فولوم_تشيكين_موني_فلو_ينديكاتور_تشيكين_موني_فلو": "ta.volume.ChaikinMoneyFlowIndicator.chaikin_money_flow",
+    "تا_فولوم_سما_يس_من_موفيمينت": "ta.volume.sma_ease_of_movement",
+    "تا_فولوم_عند_بالانك_فولوم": "ta.volume.on_balance_volume",
+    "تا_فولوم_عند_بالانك_فولوم_ينديكاتور": "ta.volume.OnBalanceVolumeIndicator",
+    "تا_فولوم_عند_بالانك_فولوم_ينديكاتور_عند_بالانك_فولوم": "ta.volume.OnBalanceVolumeIndicator.on_balance_volume",
+    "تا_فولوم_فورك_فهرس": "ta.volume.force_index",
+    "تا_فولوم_فورك_فهرس_ينديكاتور": "ta.volume.ForceIndexIndicator",
+    "تا_فولوم_فورك_فهرس_ينديكاتور_فورك_فهرس": "ta.volume.ForceIndexIndicator.force_index",
+    "تا_فولوم_فولوم_بريك_تريند": "ta.volume.volume_price_trend",
+    "تا_فولوم_فولوم_بريك_تريند_ينديكاتور": "ta.volume.VolumePriceTrendIndicator",
+    "تا_فولوم_فولوم_بريك_تريند_ينديكاتور_فولوم_بريك_تريند": "ta.volume.VolumePriceTrendIndicator.volume_price_trend",
+    "تا_فولوم_فولوم_ويغتيد_متوسط_بريك": "ta.volume.VolumeWeightedAveragePrice",
+    "تا_فولوم_فولوم_ويغتيد_متوسط_بريك_2": "ta.volume.volume_weighted_average_price",
+    "تا_فولوم_فولوم_ويغتيد_متوسط_بريك_فولوم_ويغتيد_متوسط_بريك": "ta.volume.VolumeWeightedAveragePrice.volume_weighted_average_price",
+    "تا_فولوم_موني_فلو_فهرس": "ta.volume.money_flow_index",
+    "تا_فولوم_نيجاتيف_فولوم_فهرس": "ta.volume.negative_volume_index",
+    "تا_فولوم_نيجاتيف_فولوم_فهرس_ينديكاتور": "ta.volume.NegativeVolumeIndexIndicator",
+    "تا_فولوم_نيجاتيف_فولوم_فهرس_ينديكاتور_نيجاتيف_فولوم_فهرس": "ta.volume.NegativeVolumeIndexIndicator.negative_volume_index",
+    "تا_فولوم_يس_من_موفيمينت": "ta.volume.ease_of_movement",
+    "تا_فولوم_يس_من_موفيمينت_ينديكاتور": "ta.volume.EaseOfMovementIndicator",
+    "تا_فولوم_يس_من_موفيمينت_ينديكاتور_سما_يس_من_موفيمينت": "ta.volume.EaseOfMovementIndicator.sma_ease_of_movement",
+    "تا_فولوم_يس_من_موفيمينت_ينديكاتور_يس_من_موفيمينت": "ta.volume.EaseOfMovementIndicator.ease_of_movement",
+    "تا_مومينتوم_KAMA_ينديكاتور": "ta.momentum.KAMAIndicator",
+    "تا_مومينتوم_KAMA_ينديكاتور_كاما": "ta.momentum.KAMAIndicator.kama",
+    "تا_مومينتوم_ROC_ينديكاتور": "ta.momentum.ROCIndicator",
+    "تا_مومينتوم_ROC_ينديكاتور_روك": "ta.momentum.ROCIndicator.roc",
+    "تا_مومينتوم_RSI_ينديكاتور": "ta.momentum.RSIIndicator",
+    "تا_مومينتوم_RSI_ينديكاتور_رسي": "ta.momentum.RSIIndicator.rsi",
+    "تا_مومينتوم_TSI_ينديكاتور": "ta.momentum.TSIIndicator",
+    "تا_مومينتوم_TSI_ينديكاتور_تسي": "ta.momentum.TSIIndicator.tsi",
+    "تا_مومينتوم_اويسوم_وسيلاتور": "ta.momentum.awesome_oscillator",
+    "تا_مومينتوم_اويسوم_وسيلاتور_ينديكاتور": "ta.momentum.AwesomeOscillatorIndicator",
+    "تا_مومينتوم_اويسوم_وسيلاتور_ينديكاتور_اويسوم_وسيلاتور": "ta.momentum.AwesomeOscillatorIndicator.awesome_oscillator",
+    "تا_مومينتوم_بفو": "ta.momentum.pvo",
+    "تا_مومينتوم_بفو_سيجنال": "ta.momentum.pvo_signal",
+    "تا_مومينتوم_بفو_هيست": "ta.momentum.pvo_hist",
+    "تا_مومينتوم_بو": "ta.momentum.ppo",
+    "تا_مومينتوم_بو_سيجنال": "ta.momentum.ppo_signal",
+    "تا_مومينتوم_بو_هيست": "ta.momentum.ppo_hist",
+    "تا_مومينتوم_بيرسينتاج_بريك_وسيلاتور": "ta.momentum.PercentagePriceOscillator",
+    "تا_مومينتوم_بيرسينتاج_بريك_وسيلاتور_بو": "ta.momentum.PercentagePriceOscillator.ppo",
+    "تا_مومينتوم_بيرسينتاج_بريك_وسيلاتور_بو_سيجنال": "ta.momentum.PercentagePriceOscillator.ppo_signal",
+    "تا_مومينتوم_بيرسينتاج_بريك_وسيلاتور_بو_هيست": "ta.momentum.PercentagePriceOscillator.ppo_hist",
+    "تا_مومينتوم_بيرسينتاج_فولوم_وسيلاتور": "ta.momentum.PercentageVolumeOscillator",
+    "تا_مومينتوم_بيرسينتاج_فولوم_وسيلاتور_بفو": "ta.momentum.PercentageVolumeOscillator.pvo",
+    "تا_مومينتوم_بيرسينتاج_فولوم_وسيلاتور_بفو_سيجنال": "ta.momentum.PercentageVolumeOscillator.pvo_signal",
+    "تا_مومينتوم_بيرسينتاج_فولوم_وسيلاتور_بفو_هيست": "ta.momentum.PercentageVolumeOscillator.pvo_hist",
+    "تا_مومينتوم_تسي": "ta.momentum.tsi",
+    "تا_مومينتوم_رسي": "ta.momentum.rsi",
+    "تا_مومينتوم_روك": "ta.momentum.roc",
+    "تا_مومينتوم_ستوتش": "ta.momentum.stoch",
+    "تا_مومينتوم_ستوتش_RSI_ينديكاتور": "ta.momentum.StochRSIIndicator",
+    "تا_مومينتوم_ستوتش_RSI_ينديكاتور_ستوتشرسي": "ta.momentum.StochRSIIndicator.stochrsi",
+    "تا_مومينتوم_ستوتش_RSI_ينديكاتور_ستوتشرسي_د": "ta.momentum.StochRSIIndicator.stochrsi_d",
+    "تا_مومينتوم_ستوتش_RSI_ينديكاتور_ستوتشرسي_ك": "ta.momentum.StochRSIIndicator.stochrsi_k",
+    "تا_مومينتوم_ستوتش_سيجنال": "ta.momentum.stoch_signal",
+    "تا_مومينتوم_ستوتشاستيك_وسيلاتور": "ta.momentum.StochasticOscillator",
+    "تا_مومينتوم_ستوتشاستيك_وسيلاتور_ستوتش": "ta.momentum.StochasticOscillator.stoch",
+    "تا_مومينتوم_ستوتشاستيك_وسيلاتور_ستوتش_سيجنال": "ta.momentum.StochasticOscillator.stoch_signal",
+    "تا_مومينتوم_ستوتشرسي": "ta.momentum.stochrsi",
+    "تا_مومينتوم_ستوتشرسي_د": "ta.momentum.stochrsi_d",
+    "تا_مومينتوم_ستوتشرسي_ك": "ta.momentum.stochrsi_k",
+    "تا_مومينتوم_كاما": "ta.momentum.kama",
+    "تا_مومينتوم_ولتيمات_وسيلاتور": "ta.momentum.UltimateOscillator",
+    "تا_مومينتوم_ولتيمات_وسيلاتور_2": "ta.momentum.ultimate_oscillator",
+    "تا_مومينتوم_ولتيمات_وسيلاتور_ولتيمات_وسيلاتور": "ta.momentum.UltimateOscillator.ultimate_oscillator",
+    "تا_مومينتوم_ويليامس_R_ينديكاتور": "ta.momentum.WilliamsRIndicator",
+    "تا_مومينتوم_ويليامس_R_ينديكاتور_ويليامس_ر": "ta.momentum.WilliamsRIndicator.williams_r",
+    "تا_مومينتوم_ويليامس_ر": "ta.momentum.williams_r",
+    "تا_وتيلس_دروبنا": "ta.utils.dropna",
+    "تا_وتيلس_ينديكاتور_ميكسين": "ta.utils.IndicatorMixin",
+    "تا_وثيرس_ديلي_ريتورن": "ta.others.daily_return",
+    "تا_وثيرس_ديلي_ريتورن_ينديكاتور": "ta.others.DailyReturnIndicator",
+    "تا_وثيرس_ديلي_ريتورن_ينديكاتور_ديلي_ريتورن": "ta.others.DailyReturnIndicator.daily_return",
+    "تا_وثيرس_ديلي_سجل_ريتورن": "ta.others.daily_log_return",
+    "تا_وثيرس_ديلي_سجل_ريتورن_ينديكاتور": "ta.others.DailyLogReturnIndicator",
+    "تا_وثيرس_ديلي_سجل_ريتورن_ينديكاتور_ديلي_سجل_ريتورن": "ta.others.DailyLogReturnIndicator.daily_log_return",
+    "تا_وثيرس_كومولاتيف_ريتورن": "ta.others.cumulative_return",
+    "تا_وثيرس_كومولاتيف_ريتورن_ينديكاتور": "ta.others.CumulativeReturnIndicator",
+    "تا_وثيرس_كومولاتيف_ريتورن_ينديكاتور_كومولاتيف_ريتورن": "ta.others.CumulativeReturnIndicator.cumulative_return",
+}
+
+TA_CONSTS = {
+}
+
+IMPORT_MODULES = ['ta', 'ta.momentum', 'ta.others', 'ta.trend', 'ta.utils', 'ta.volatility', 'ta.volume', 'ta.wrapper']
+IMPORT_CHECK = r"(?<![\w.])(?:ta)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+TA_HELP = [
+    "# ta - مؤشرات تقنية",
+]
+
+_TA_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _ta_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in TA_CONSTS:
+        return TA_CONSTS[word]
+    if word in TA_FUNCS:
+        return TA_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def TA_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _TA_TOKEN.sub(_ta_replace, text)
