@@ -1,18 +1,19 @@
 {
-  "name": "ta",
-  "version": "1.0.0",
-  "title": "مكتبة ta للغة APL",
-  "description": "مؤشرات تقنية. كلمات عربية للغة APL تلف حزمة ta.",
-  "entry": "ta_funcs.py",
-  "license": "PSF-2.0",
-  "python": ">=3.9",
-  "requires": [
-    "ta"
-  ],
-  "keywords": [
-    "apl",
-    "arabic",
-    "ta"
-  ],
-  "homepage": "https://github.com/AmmarBasha2011/apl-ta"
+ "name": "ta",
+ "version": "1.0.0",
+ "title": "مكتبة ta للغة APL",
+ "description": "مؤشرات تقنية. كلمات عربية للغة APL تلف حزمة ta.",
+ "entry": "ta_funcs.py",
+ "license": "PSF-2.0",
+ "python": ">=3.9",
+ "requires": [
+  "ta"
+ ],
+ "keywords": [
+  "apl",
+  "arabic",
+  "ta"
+ ],
+ "homepage": "https://github.com/AmmarBasha2011/apl-ta",
+ "package": "ta"
 }
